@@ -56,9 +56,26 @@ fi
 if [ "${WF_ADMIN:-missing}" = "missing" ]; then
 	if [ -n "${WRITEFREELY_ADMIN_USER:-}" ] && [ -n "${WRITEFREELY_ADMIN_PASS:-}" ]; then
 		echo "boot: creating administrator ${WRITEFREELY_ADMIN_USER}"
-		as_app writefreely -c "$CONFIG" user create --admin \
-			"${WRITEFREELY_ADMIN_USER}:${WRITEFREELY_ADMIN_PASS}" ||
-			echo "boot: administrator was created by another container"
+		# Only "already exists" is benign — it means a container that started
+		# alongside this one won the race. Every other failure leaves the
+		# instance unadministrable, so surface it instead of swallowing it:
+		# WriteFreely reserves a long list of usernames (admin, api, me, read,
+		# new, user …) and rejects them with a message that is easy to miss.
+		if out=$(as_app writefreely -c "$CONFIG" user create --admin \
+			"${WRITEFREELY_ADMIN_USER}:${WRITEFREELY_ADMIN_PASS}" 2>&1); then
+			echo "$out"
+		else
+			echo "$out" >&2
+			case "$out" in
+			*"already exists"*)
+				echo "boot: administrator was created by another container"
+				;;
+			*)
+				echo "boot: FATAL — could not create the administrator; fix WRITEFREELY_ADMIN_USER/PASS and redeploy" >&2
+				exit 1
+				;;
+			esac
+		fi
 	else
 		echo "boot: WARNING — no WRITEFREELY_ADMIN_USER/WRITEFREELY_ADMIN_PASS, this instance has no administrator" >&2
 	fi

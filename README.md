@@ -40,8 +40,8 @@ image at all, because its release build crashed inside QEMU arm64 emulation.
 | `WRITEFREELY_HOST` | full public URL, e.g. `https://blog.example.com` — every federation actor URL is built from it |
 | `WRITEFREELY_KEYS_SECRET` | seeds every encryption key; changing it logs everyone out and makes stored subscriber addresses unreadable |
 | `MYSQL_ROOT_URL` | `mysql://user:pass@host:port` for a MySQL 8+ server, used once per boot to provision the app's own database and user |
-| `WRITEFREELY_ADMIN_USER` | first administrator, created only on an empty instance |
-| `WRITEFREELY_ADMIN_PASS` | must not contain a colon |
+| `WRITEFREELY_ADMIN_USER` | first administrator, created only on an empty instance. WriteFreely reserves route-like names — `admin`, `administrator`, `api`, `me`, `read`, `new`, `user`, `post`, `tag` and ~70 others — and rejects them, so pick something else |
+| `WRITEFREELY_ADMIN_PASS` | must not contain a colon: WriteFreely parses credentials as `user:password` |
 
 ### Optional
 
